@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratoire Dr Bouzenoune | Portail</title>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        :root {
+            --lab-dark-blue: #0d3b66; 
+            --travel-sky-blue: #00a8e8; 
+            --accent-red: #d90429;
+            --white: #ffffff;
+            --complaint-orange: #ff9f1c; /* لون مميز للشكاوى */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            transition: all 0.5s ease-in-out;
+            position: relative;
+        }
+
+        /* الواجهة الأولى: هوية المختبر */
+        .lab-interface { border-top: 10px solid var(--lab-dark-blue); }
+        .lab-header-text { font-family: 'Times New Roman', Times, serif; color: var(--lab-dark-blue); margin-bottom: 25px; }
+        .lab-title { font-size: 1.1rem; font-weight: bold; text-transform: uppercase; display: block; }
+        .lab-name { font-size: 1.5rem; color: var(--accent-red); font-weight: 900; display: block; margin-top: 5px; }
+
+        /* الواجهة الثانية: هوية السفر */
+        .travel-interface { border-top: 10px solid var(--travel-sky-blue); background: linear-gradient(to bottom, #ffffff, #f0faff); }
+        
+        .airplane-track { width: 100%; height: 50px; position: relative; margin-bottom: 10px; overflow: hidden; }
+        .airplane { font-size: 40px; position: absolute; right: -50px; animation: flyAcross 5s infinite linear; }
+        @keyframes flyAcross {
+            0% { right: -50px; transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(-5deg); }
+            100% { right: 110%; transform: translateY(0) rotate(0deg); }
+        }
+
+        /* تنسيق المدخلات */
+        .input-group { text-align: right; margin-bottom: 18px; }
+        label { display: block; margin-bottom: 7px; font-weight: 600; color: #444; font-size: 0.9rem; }
+        input, select, textarea {
+            width: 100%; padding: 13px; border: 2px solid #e1e5ee; border-radius: 12px;
+            box-sizing: border-box; font-size: 1rem; transition: 0.3s;
+        }
+        input:focus, select:focus { border-color: var(--travel-sky-blue); outline: none; }
+
+        .btn {
+            width: 100%; padding: 15px; border: none; border-radius: 12px;
+            font-weight: bold; cursor: pointer; transition: 0.3s; font-size: 1.1rem;
+            margin-top: 10px;
+        }
+        .btn-lab { background: var(--lab-dark-blue); color: white; }
+        .btn-travel { background: var(--travel-sky-blue); color: white; box-shadow: 0 4px 15px rgba(0,168,232,0.3); }
+        .btn-travel:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,168,232,0.4); }
+
+        /* زر الشكاوى الجديد والمحسن */
+        .complaint-section {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px dashed #ccc;
+        }
+        .btn-complaint-trigger {
+            background-color: #fff;
+            color: var(--complaint-orange);
+            border: 2px solid var(--complaint-orange);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            transition: 0.3s;
+        }
+        .btn-complaint-trigger:hover {
+            background-color: var(--complaint-orange);
+            color: white;
+        }
+
+        .header-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .logout { color: var(--accent-red); cursor: pointer; font-weight: bold; font-size: 0.85rem; }
+
+        /* النافذة المنبثقة */
+        .modal {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px); z-index: 100; justify-content: center; align-items: center;
+        }
+        .modal-content { 
+            background: white; padding: 30px; border-radius: 25px; width: 85%; max-width: 400px; 
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-page" class="container lab-interface">
+        <div class="lab-header-text">
+            <span class="lab-title">LABORATOIRE D'ANALYSE MEDICALE</span>
+            <span class="lab-name">DR. BOUZENOUNE</span>
+        </div>
+        <p style="color: #666; font-size: 0.9rem; margin-bottom: 25px;">Portail d'accès pour les employés</p>
+
+        <div class="input-group">
+            <label>الاسم واللقب</label>
+            <input type="text" id="user-name" placeholder="Nom et Prénom" required>
+        </div>
+        <div class="input-group">
+            <label>البريد الإلكتروني</label>
+            <input type="email" id="user-email" placeholder="votre-email@exemple.com" required>
+        </div>
+        <button class="btn btn-lab" onclick="handleLogin()">ENTRER / دخول</button>
+    </div>
+
+    <div id="main-page" class="container travel-interface" style="display:none;">
+        <div class="header-nav">
+            <span id="display-name" style="color: var(--lab-dark-blue); font-weight: bold;"></span>
+            <span class="logout" onclick="handleLogout()">تسجيل الخروج 🚪</span>
+        </div>
+
+        <div class="airplane-track">
+            <div class="airplane">✈️</div>
+        </div>
+
+        <h2 style="color: var(--travel-sky-blue); margin: 0;">Demande de Congé</h2>
+        <p style="color: #555; font-size: 0.85rem; margin-bottom: 20px; line-height: 1.5;">العطلة هي نسمة هواء عليلة تنعش الروح بعد تعب العمل، وفرصة ذهبية لتجديد الطاقات.</p>
+
+        <form id="leave-form">
+            <div class="input-group">
+                <label>تاريخ بداية العطلة</label>
+                <input type="date" id="start-date" required>
+            </div>
+            <div class="input-group">
+                <label>تاريخ نهاية العطلة</label>
+                <input type="date" id="end-date" required>
+            </div>
+            <div class="input-group">
+                <label>نوع الإجازة</label>
+                <select id="leave-type" required>
+                    <option value="">-- اختر النوع --</option>
+                    <option value="Annuel">🌴 عطلة سنوية (Annuel)</option>
+                    <option value="Maladie">🏥 عطلة مرضية (Maladie)</option>
+                    <option value="Exceptionnel">🏠 عطلة اضطرارية</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-travel">إرسال طلب العطلة 📩</button>
+        </form>
+
+        <div class="complaint-section">
+            <button class="btn btn-complaint-trigger" onclick="toggleModal(true)">
+                <span>إبداء ملاحظة أو شكوى</span>
+                <span>💬</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="complaint-modal" class="modal">
+        <div class="modal-content">
+            <div style="font-size: 40px; margin-bottom: 10px;">✍️</div>
+            <h3 style="margin: 0 0 15px 0; color: var(--lab-dark-blue);">صندوق الملاحظات</h3>
+            <p style="font-size: 0.85rem; color: #777; margin-bottom: 15px;">نحن نهتم برأيك، رسالتك ستصل للإدارة مباشرة.</p>
+            <textarea id="complaint-msg" rows="5" placeholder="اكتب ملاحظتك هنا بكل وضوح..." style="resize: none;"></textarea>
+            
+            <button class="btn" style="background-color: var(--complaint-orange); color: white;" onclick="submitComplaint()">إرسال الرسالة</button>
+            <button onclick="toggleModal(false)" style="background:none; border:none; color:#888; margin-top:15px; cursor:pointer; font-weight:bold;">إغلاق</button>
+        </div>
+    </div>
+
+    <script>
+        (function() { emailjs.init("mR7ZdTXiuRr_bJQII"); })();
+
+        const ADMIN_EMAIL = "labo.bouznoune.stage@gmail.com";
+        const TEMPLATE_ID = "template_urfb95i";
+
+        function handleLogin() {
+            const name = document.getElementById('user-name').value;
+            const email = document.getElementById('user-email').value;
+            if(name && email) {
+                localStorage.setItem('labo_session', JSON.stringify({name, email}));
+                showDashboard(name);
+            } else {
+                alert("يرجى إدخال البيانات المطلوبة");
+            }
+        }
+
+        function showDashboard(name) {
+            document.getElementById('login-page').style.display = 'none';
+            document.getElementById('main-page').style.display = 'block';
+            document.getElementById('display-name').innerText = "Bienvenue, " + name;
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('labo_session');
+            location.reload();
+        }
+
+        function toggleModal(show) {
+            document.getElementById('complaint-modal').style.display = show ? 'flex' : 'none';
+        }
+
+        document.getElementById('leave-form').onsubmit = function(e) {
+            e.preventDefault();
+            const user = JSON.parse(localStorage.getItem('labo_session'));
+            const params = {
+                from_name: user.name,
+                from_email: user.email,
+                to_email: ADMIN_EMAIL,
+                message: `Demande de congé:\nDu: ${document.getElementById('start-date').value}\nAu: ${document.getElementById('end-date').value}\nType: ${document.getElementById('leave-type').value}`
+            };
+
+            emailjs.send("default_service", TEMPLATE_ID, params)
+                .then(() => alert("تم إرسال طلبك بنجاح!"))
+                .catch(() => alert("فشل الإرسال"));
+        };
+
+        function submitComplaint() {
+            const msg = document.getElementById('complaint-msg').value;
+            if(!msg) { alert("الرجاء كتابة نص الرسالة"); return; }
+            const user = JSON.parse(localStorage.getItem('labo_session'));
+            emailjs.send("default_service", TEMPLATE_ID, {
+                from_name: user.name,
+                to_email: ADMIN_EMAIL,
+                message: "Réclamation/Note: " + msg
+            }).then(() => {
+                alert("شكراً لك، تم إرسال ملاحظتك بنجاح.");
+                document.getElementById('complaint-msg').value = "";
+                toggleModal(false);
+            });
+        }
+
+        window.onload = function() {
+            const saved = localStorage.getItem('labo_session');
+            if(saved) showDashboard(JSON.parse(saved).name);
+        };
+    </script>
+</body>
+</html>
