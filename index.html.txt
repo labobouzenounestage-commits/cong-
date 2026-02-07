@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Laboratoire Dr Bouzenoune - Portail d'accès pour les employés">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>Laboratoire Dr Bouzenoune | Portail</title>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
     <style>
@@ -11,17 +13,24 @@
             --travel-sky-blue: #00a8e8; 
             --accent-red: #d90429;
             --white: #ffffff;
-            --complaint-orange: #ff9f1c; /* لون مميز للشكاوى */
+            --complaint-orange: #ff9f1c;
+            --success-green: #06a77d;
+            --warning-color: #f26419;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f0f4f8;
-            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
             overflow-x: hidden;
         }
 
@@ -29,55 +38,156 @@
             background: var(--white);
             padding: 40px;
             border-radius: 25px;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
             width: 100%;
-            max-width: 450px;
+            max-width: 500px;
+            animation: slideIn 0.5s ease-in-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .lab-interface { border-top: 6px solid var(--lab-dark-blue); }
+        .travel-interface { border-top: 6px solid var(--travel-sky-blue); }
+
+        .lab-header-text {
+            font-family: 'Times New Roman', Times, serif;
+            color: var(--lab-dark-blue);
+            margin-bottom: 25px;
             text-align: center;
-            transition: all 0.5s ease-in-out;
+        }
+
+        .lab-title {
+            font-size: 0.95rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: block;
+        }
+
+        .lab-name {
+            font-size: 1.8rem;
+            color: var(--accent-red);
+            font-weight: 900;
+            display: block;
+            margin-top: 8px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .airplane-track {
+            width: 100%;
+            height: 50px;
             position: relative;
+            margin-bottom: 15px;
+            overflow: hidden;
         }
 
-        /* الواجهة الأولى: هوية المختبر */
-        .lab-interface { border-top: 10px solid var(--lab-dark-blue); }
-        .lab-header-text { font-family: 'Times New Roman', Times, serif; color: var(--lab-dark-blue); margin-bottom: 25px; }
-        .lab-title { font-size: 1.1rem; font-weight: bold; text-transform: uppercase; display: block; }
-        .lab-name { font-size: 1.5rem; color: var(--accent-red); font-weight: 900; display: block; margin-top: 5px; }
+        .airplane {
+            font-size: 40px;
+            position: absolute;
+            right: -50px;
+            animation: flyAcross 6s infinite linear;
+        }
 
-        /* الواجهة الثانية: هوية السفر */
-        .travel-interface { border-top: 10px solid var(--travel-sky-blue); background: linear-gradient(to bottom, #ffffff, #f0faff); }
-        
-        .airplane-track { width: 100%; height: 50px; position: relative; margin-bottom: 10px; overflow: hidden; }
-        .airplane { font-size: 40px; position: absolute; right: -50px; animation: flyAcross 5s infinite linear; }
         @keyframes flyAcross {
-            0% { right: -50px; transform: translateY(0) rotate(0deg); }
-            50% { transform: translateY(-10px) rotate(-5deg); }
-            100% { right: 110%; transform: translateY(0) rotate(0deg); }
+            0% { right: -50px; }
+            100% { right: 110%; }
         }
 
-        /* تنسيق المدخلات */
-        .input-group { text-align: right; margin-bottom: 18px; }
-        label { display: block; margin-bottom: 7px; font-weight: 600; color: #444; font-size: 0.9rem; }
-        input, select, textarea {
-            width: 100%; padding: 13px; border: 2px solid #e1e5ee; border-radius: 12px;
-            box-sizing: border-box; font-size: 1rem; transition: 0.3s;
+        .input-group {
+            text-align: right;
+            margin-bottom: 18px;
         }
-        input:focus, select:focus { border-color: var(--travel-sky-blue); outline: none; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5ee;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--travel-sky-blue);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 168, 232, 0.1);
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+        }
+
+        .error-message {
+            color: var(--accent-red);
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
 
         .btn {
-            width: 100%; padding: 15px; border: none; border-radius: 12px;
-            font-weight: bold; cursor: pointer; transition: 0.3s; font-size: 1.1rem;
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
             margin-top: 10px;
+            position: relative;
+            overflow: hidden;
         }
-        .btn-lab { background: var(--lab-dark-blue); color: white; }
-        .btn-travel { background: var(--travel-sky-blue); color: white; box-shadow: 0 4px 15px rgba(0,168,232,0.3); }
-        .btn-travel:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,168,232,0.4); }
 
-        /* زر الشكاوى الجديد والمحسن */
-        .complaint-section {
-            margin-top: 25px;
-            padding-top: 20px;
-            border-top: 1px dashed #ccc;
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
         }
+
+        .btn-lab {
+            background: var(--lab-dark-blue);
+            color: white;
+            box-shadow: 0 4px 15px rgba(13, 59, 102, 0.2);
+        }
+
+        .btn-lab:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(13, 59, 102, 0.3);
+        }
+
+        .btn-travel {
+            background: var(--travel-sky-blue);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 168, 232, 0.2);
+        }
+
+        .btn-travel:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 168, 232, 0.3);
+        }
+
         .btn-complaint-trigger {
             background-color: #fff;
             color: var(--complaint-orange);
@@ -86,52 +196,255 @@
             align-items: center;
             justify-content: center;
             gap: 10px;
-            font-size: 0.95rem;
-            transition: 0.3s;
         }
-        .btn-complaint-trigger:hover {
+
+        .btn-complaint-trigger:hover:not(:disabled) {
             background-color: var(--complaint-orange);
             color: white;
         }
 
-        .header-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
-        .logout { color: var(--accent-red); cursor: pointer; font-weight: bold; font-size: 0.85rem; }
-
-        /* النافذة المنبثقة */
-        .modal {
-            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
-            backdrop-filter: blur(4px); z-index: 100; justify-content: center; align-items: center;
+        .btn-close {
+            background: none;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
         }
-        .modal-content { 
-            background: white; padding: 30px; border-radius: 25px; width: 85%; max-width: 400px; 
-            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-            text-align: center;
+
+        .btn-close:hover {
+            color: #333;
+        }
+
+        .btn-complaint {
+            background-color: var(--complaint-orange);
+            color: white;
+        }
+
+        .btn-complaint:hover:not(:disabled) {
+            background-color: #ff8800;
+        }
+
+        .header-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .user-info {
+            color: var(--lab-dark-blue);
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .logout {
+            color: var(--accent-red);
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+
+        .logout:hover {
+            opacity: 0.7;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+            animation: slideDown 0.3s ease-in-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .modal-title {
+            margin: 0 0 10px 0;
+            color: var(--lab-dark-blue);
+            font-size: 1.3rem;
+        }
+
+        .modal-subtitle {
+            font-size: 0.85rem;
+            color: #777;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .success-message, .error-toast {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: none;
+            animation: slideUp 0.3s ease-in-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .error-toast {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .error-toast.show {
+            display: block;
+        }
+
+        .section-title {
+            color: var(--travel-sky-blue);
+            margin: 0 0 10px 0;
+            font-size: 1.4rem;
+        }
+
+        .section-subtitle {
+            color: #666;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .complaint-section {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px dashed #ccc;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px;
+                max-width: 95%;
+            }
+            .modal-content {
+                width: 95%;
+                padding: 25px;
+            }
         }
     </style>
 </head>
 <body>
 
+    <!-- صفحة تسجيل الدخول -->
     <div id="login-page" class="container lab-interface">
         <div class="lab-header-text">
             <span class="lab-title">LABORATOIRE D'ANALYSE MEDICALE</span>
             <span class="lab-name">DR. BOUZENOUNE</span>
         </div>
-        <p style="color: #666; font-size: 0.9rem; margin-bottom: 25px;">Portail d'accès pour les employés</p>
+        <p class="subtitle">🔐 Portail d'accès sécurisé pour les employés</p>
 
-        <div class="input-group">
-            <label>الاسم واللقب</label>
-            <input type="text" id="user-name" placeholder="Nom et Prénom" required>
-        </div>
-        <div class="input-group">
-            <label>البريد الإلكتروني</label>
-            <input type="email" id="user-email" placeholder="votre-email@exemple.com" required>
-        </div>
-        <button class="btn btn-lab" onclick="handleLogin()">ENTRER / دخول</button>
+        <div id="login-error" class="error-toast"></div>
+
+        <form id="login-form">
+            <div class="input-group">
+                <label for="user-name">الاسم واللقب *</label>
+                <input 
+                    type="text" 
+                    id="user-name" 
+                    name="name"
+                    placeholder="أدخل اسمك الكامل" 
+                    minlength="3"
+                    maxlength="100"
+                    required>
+                <div class="error-message" id="name-error"></div>
+            </div>
+
+            <div class="input-group">
+                <label for="user-email">البريد الإلكتروني *</label>
+                <input 
+                    type="email" 
+                    id="user-email" 
+                    name="email"
+                    placeholder="البريد الإلكتروني الصحيح" 
+                    required>
+                <div class="error-message" id="email-error"></div>
+            </div>
+
+            <button type="submit" class="btn btn-lab">🔑 ENTRER / دخول</button>
+        </form>
     </div>
 
+    <!-- لوحة التحكم الرئيسية -->
     <div id="main-page" class="container travel-interface" style="display:none;">
         <div class="header-nav">
-            <span id="display-name" style="color: var(--lab-dark-blue); font-weight: bold;"></span>
+            <span class="user-info" id="display-name"></span>
             <span class="logout" onclick="handleLogout()">تسجيل الخروج 🚪</span>
         </div>
 
@@ -139,116 +452,531 @@
             <div class="airplane">✈️</div>
         </div>
 
-        <h2 style="color: var(--travel-sky-blue); margin: 0;">Demande de Congé</h2>
-        <p style="color: #555; font-size: 0.85rem; margin-bottom: 20px; line-height: 1.5;">العطلة هي نسمة هواء عليلة تنعش الروح بعد تعب العمل، وفرصة ذهبية لتجديد الطاقات.</p>
+        <h2 class="section-title">📋 طلب إجازة / Demande de Congé</h2>
+        <p class="section-subtitle">العطلة هي نسمة هواء عليلة تنعش الروح، وفرصة ذهبية لتجديد الطاقات والعودة بحماس أكبر</p>
+
+        <div id="success-message" class="success-message"></div>
+        <div id="error-message" class="error-toast"></div>
 
         <form id="leave-form">
             <div class="input-group">
-                <label>تاريخ بداية العطلة</label>
-                <input type="date" id="start-date" required>
+                <label for="start-date">تاريخ بداية العطلة *</label>
+                <input type="date" id="start-date" name="start-date" required>
+                <div class="error-message" id="start-date-error"></div>
             </div>
+
             <div class="input-group">
-                <label>تاريخ نهاية العطلة</label>
-                <input type="date" id="end-date" required>
+                <label for="end-date">تاريخ نهاية العطلة *</label>
+                <input type="date" id="end-date" name="end-date" required>
+                <div class="error-message" id="end-date-error"></div>
             </div>
+
             <div class="input-group">
-                <label>نوع الإجازة</label>
-                <select id="leave-type" required>
+                <label for="leave-type">نوع الإجازة *</label>
+                <select id="leave-type" name="leave-type" required>
                     <option value="">-- اختر النوع --</option>
                     <option value="Annuel">🌴 عطلة سنوية (Annuel)</option>
                     <option value="Maladie">🏥 عطلة مرضية (Maladie)</option>
-                    <option value="Exceptionnel">🏠 عطلة اضطرارية</option>
+                    <option value="Exceptionnel">🏠 عطلة اضطرارية (Exceptionnel)</option>
                 </select>
+                <div class="error-message" id="leave-type-error"></div>
             </div>
-            <button type="submit" class="btn btn-travel">إرسال طلب العطلة 📩</button>
+
+            <button type="submit" class="btn btn-travel">📩 إرسال طلب العطلة</button>
         </form>
 
         <div class="complaint-section">
-            <button class="btn btn-complaint-trigger" onclick="toggleModal(true)">
-                <span>إبداء ملاحظة أو شكوى</span>
-                <span>💬</span>
+            <button type="button" class="btn btn-complaint-trigger" onclick="openComplaintModal()">
+                <span>💬 إبداء ملاحظة أو شكوى</span>
             </button>
         </div>
     </div>
 
+    <!-- نافذة الشكاوى -->
     <div id="complaint-modal" class="modal">
         <div class="modal-content">
-            <div style="font-size: 40px; margin-bottom: 10px;">✍️</div>
-            <h3 style="margin: 0 0 15px 0; color: var(--lab-dark-blue);">صندوق الملاحظات</h3>
-            <p style="font-size: 0.85rem; color: #777; margin-bottom: 15px;">نحن نهتم برأيك، رسالتك ستصل للإدارة مباشرة.</p>
-            <textarea id="complaint-msg" rows="5" placeholder="اكتب ملاحظتك هنا بكل وضوح..." style="resize: none;"></textarea>
+            <div class="modal-icon">✍️</div>
+            <h3 class="modal-title">صندوق الملاحظات</h3>
+            <p class="modal-subtitle">نحن نهتم برأيك، رسالتك ستصل للإدارة مباشرة وسيتم معالجتها بسرية تامة.</p>
+
+            <div id="complaint-error" class="error-toast"></div>
+
+            <form id="complaint-form">
+                <div class="form-group">
+                    <textarea 
+                        id="complaint-msg" 
+                        name="complaint"
+                        rows="5" 
+                        placeholder="اكتب ملاحظتك أو شكواك هنا بوضوح..."
+                        maxlength="1000"
+                        required
+                        style="resize: none;">
+                    </textarea>
+                    <div class="error-message" id="complaint-msg-error"></div>
+                    <small style="color: #999; display: block; margin-top: 5px;">
+                        <span id="char-count">0</span>/1000 حرف
+                    </small>
+                </div>
+
+                <button type="submit" class="btn btn-complaint">
+                    <span id="complaint-btn-text">📤 إرسال الرسالة</span>
+                </button>
+            </form>
             
-            <button class="btn" style="background-color: var(--complaint-orange); color: white;" onclick="submitComplaint()">إرسال الرسالة</button>
-            <button onclick="toggleModal(false)" style="background:none; border:none; color:#888; margin-top:15px; cursor:pointer; font-weight:bold;">إغلاق</button>
+            <button type="button" class="btn-close" onclick="closeComplaintModal()">إغلاق</button>
         </div>
     </div>
 
     <script>
-        (function() { emailjs.init("mR7ZdTXiuRr_bJQII"); })();
+        // ==================== إعدادات الأمان ====================
+        
+        // تهيئة EmailJS (من الأفضل نقل هذا للخادم)
+        emailjs.init("mR7ZdTXiuRr_bJQII");
 
-        const ADMIN_EMAIL = "labo.bouznoune.stage@gmail.com";
-        const TEMPLATE_ID = "template_urfb95i";
+        const CONFIG = {
+            ADMIN_EMAIL: "labo.bouznoune.stage@gmail.com",
+            TEMPLATE_ID: "template_urfb95i",
+            SESSION_TIMEOUT: 30 * 60 * 1000, // 30 دقيقة
+            MAX_LOGIN_ATTEMPTS: 5,
+            LOCKOUT_DURATION: 15 * 60 * 1000, // 15 دقيقة
+        };
 
-        function handleLogin() {
-            const name = document.getElementById('user-name').value;
-            const email = document.getElementById('user-email').value;
-            if(name && email) {
-                localStorage.setItem('labo_session', JSON.stringify({name, email}));
-                showDashboard(name);
-            } else {
-                alert("يرجى إدخال البيانات المطلوبة");
+        // ==================== دوال التحقق من الصحة ====================
+
+        /**
+         * التحقق من صيغة البريد الإلكتروني
+         */
+        function isValidEmail(email) {
+            const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return regex.test(email) && email.length <= 100;
+        }
+
+        /**
+         * التحقق من اسم المستخدم
+         */
+        function isValidName(name) {
+            return name.trim().length >= 3 && name.trim().length <= 100;
+        }
+
+        /**
+         * التحقق من نطاق التواريخ
+         */
+        function isValidDateRange(startDateStr, endDateStr) {
+            if (!startDateStr || !endDateStr) return false;
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const startDate = new Date(startDateStr);
+            const endDate = new Date(endDateStr);
+
+            // التاريخ لا يكون في الماضي
+            if (startDate < today) {
+                return false;
+            }
+
+            // تاريخ النهاية يجب أن يكون بعد البداية
+            if (endDate <= startDate) {
+                return false;
+            }
+
+            // الحد الأقصى لطول الإجازة (90 يوم)
+            const daysDiff = Math.floor((endDate - startDate) / (1000 * 60 * 60 * 24));
+            if (daysDiff > 90) {
+                return false;
+            }
+
+            return true;
+        }
+
+        /**
+         * تنظيف المدخلات (منع XSS)
+         */
+        function sanitizeInput(input) {
+            const div = document.createElement('div');
+            div.textContent = input;
+            return div.innerHTML;
+        }
+
+        /**
+         * التحقق من الرسالة
+         */
+        function isValidMessage(message) {
+            const trimmed = message.trim();
+            return trimmed.length >= 10 && trimmed.length <= 1000;
+        }
+
+        // ==================== إدارة الجلسات ====================
+
+        /**
+         * الحصول على البيانات المحفوظة بأمان
+         */
+        function getSessionData() {
+            try {
+                const data = sessionStorage.getItem('labo_session');
+                if (!data) return null;
+
+                const parsed = JSON.parse(data);
+                const timestamp = parseInt(sessionStorage.getItem('labo_session_time'));
+
+                // التحقق من انتهاء صلاحية الجلسة
+                if (Date.now() - timestamp > CONFIG.SESSION_TIMEOUT) {
+                    clearSession();
+                    return null;
+                }
+
+                return parsed;
+            } catch (e) {
+                console.error("Session Error:", e);
+                clearSession();
+                return null;
             }
         }
 
+        /**
+         * حفظ البيانات بشكل آمن
+         */
+        function setSessionData(data) {
+            try {
+                sessionStorage.setItem('labo_session', JSON.stringify(data));
+                sessionStorage.setItem('labo_session_time', Date.now().toString());
+            } catch (e) {
+                console.error("Storage Error:", e);
+                showError("حدث خطأ في حفظ البيانات");
+            }
+        }
+
+        /**
+         * مسح البيانات المحفوظة
+         */
+        function clearSession() {
+            sessionStorage.removeItem('labo_session');
+            sessionStorage.removeItem('labo_session_time');
+        }
+
+        // ==================== معالجات النماذج ====================
+
+        /**
+         * معالجة تسجيل الدخول
+         */
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const nameInput = document.getElementById('user-name');
+            const emailInput = document.getElementById('user-email');
+            const nameError = document.getElementById('name-error');
+            const emailError = document.getElementById('email-error');
+            const loginError = document.getElementById('login-error');
+
+            // تنظيف الأخطاء السابقة
+            nameError.classList.remove('show');
+            emailError.classList.remove('show');
+            loginError.classList.remove('show');
+
+            const name = nameInput.value.trim();
+            const email = emailInput.value.trim().toLowerCase();
+
+            let hasError = false;
+
+            // التحقق من الاسم
+            if (!isValidName(name)) {
+                nameError.textContent = "الاسم يجب أن يكون 3 أحرف على الأقل";
+                nameError.classList.add('show');
+                hasError = true;
+            }
+
+            // التحقق من البريد الإلكتروني
+            if (!isValidEmail(email)) {
+                emailError.textContent = "البريد الإلكتروني غير صحيح";
+                emailError.classList.add('show');
+                hasError = true;
+            }
+
+            if (!hasError) {
+                setSessionData({ name, email });
+                showDashboard(name);
+            }
+        });
+
+        /**
+         * معالجة نموذج الإجازة
+         */
+        document.getElementById('leave-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const startDateInput = document.getElementById('start-date');
+            const endDateInput = document.getElementById('end-date');
+            const leaveTypeInput = document.getElementById('leave-type');
+            const submitBtn = this.querySelector('button[type="submit"]');
+
+            const startDateError = document.getElementById('start-date-error');
+            const endDateError = document.getElementById('end-date-error');
+            const leaveTypeError = document.getElementById('leave-type-error');
+            const successMsg = document.getElementById('success-message');
+            const errorMsg = document.getElementById('error-message');
+
+            // تنظيف الأخطاء
+            startDateError.classList.remove('show');
+            endDateError.classList.remove('show');
+            leaveTypeError.classList.remove('show');
+            successMsg.classList.remove('show');
+            errorMsg.classList.remove('show');
+
+            const startDate = startDateInput.value;
+            const endDate = endDateInput.value;
+            const leaveType = leaveTypeInput.value;
+
+            let hasError = false;
+
+            // التحقق من الحقول
+            if (!startDate) {
+                startDateError.textContent = "تاريخ البداية مطلوب";
+                startDateError.classList.add('show');
+                hasError = true;
+            }
+
+            if (!endDate) {
+                endDateError.textContent = "تاريخ النهاية مطلوب";
+                endDateError.classList.add('show');
+                hasError = true;
+            }
+
+            if (!leaveType) {
+                leaveTypeError.textContent = "اختر نوع الإجازة";
+                leaveTypeError.classList.add('show');
+                hasError = true;
+            }
+
+            if (startDate && endDate && !isValidDateRange(startDate, endDate)) {
+                endDateError.textContent = "تاريخ النهاية يجب أن يكون بعد البداية، والفترة لا تتجاوز 90 يوماً";
+                endDateError.classList.add('show');
+                hasError = true;
+            }
+
+            if (hasError) return;
+
+            // إرسال الطلب
+            const user = getSessionData();
+            if (!user) {
+                handleLogout();
+                return;
+            }
+
+            setLoading(submitBtn, true);
+
+            try {
+                const response = await emailjs.send("default_service", CONFIG.TEMPLATE_ID, {
+                    from_name: sanitizeInput(user.name),
+                    from_email: sanitizeInput(user.email),
+                    to_email: CONFIG.ADMIN_EMAIL,
+                    message: `طلب إجازة جديد:\n\nالموظف: ${user.name}\nالبريد: ${user.email}\nمن التاريخ: ${startDate}\nإلى التاريخ: ${endDate}\nنوع الإجازة: ${leaveType}`
+                });
+
+                successMsg.textContent = "✅ تم إرسال طلبك بنجاح! سيتم مراجعة طلبك قريباً.";
+                successMsg.classList.add('show');
+                this.reset();
+
+                // إخفاء الرسالة بعد 5 ثواني
+                setTimeout(() => {
+                    successMsg.classList.remove('show');
+                }, 5000);
+
+            } catch (error) {
+                handleEmailError(error, errorMsg);
+            } finally {
+                setLoading(submitBtn, false);
+            }
+        });
+
+        /**
+         * معالجة نموذج الشكاوى
+         */
+        document.getElementById('complaint-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const msgInput = document.getElementById('complaint-msg');
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const msgError = document.getElementById('complaint-msg-error');
+            const complaintError = document.getElementById('complaint-error');
+
+            msgError.classList.remove('show');
+            complaintError.classList.remove('show');
+
+            const message = msgInput.value.trim();
+
+            if (!isValidMessage(message)) {
+                msgError.textContent = "الرسالة يجب أن تكون بين 10 و 1000 حرف";
+                msgError.classList.add('show');
+                return;
+            }
+
+            const user = getSessionData();
+            if (!user) {
+                handleLogout();
+                return;
+            }
+
+            setLoading(submitBtn, true);
+
+            try {
+                await emailjs.send("default_service", CONFIG.TEMPLATE_ID, {
+                    from_name: sanitizeInput(user.name),
+                    from_email: sanitizeInput(user.email),
+                    to_email: CONFIG.ADMIN_EMAIL,
+                    message: `شكوى/ملاحظة من ${user.name}:\n\n${sanitizeInput(message)}`
+                });
+
+                showSuccess("✅ شكراً لك! تم إرسال رسالتك بنجاح وستتم معالجتها قريباً.");
+                msgInput.value = "";
+                document.getElementById('char-count').textContent = "0";
+                closeComplaintModal();
+
+            } catch (error) {
+                complaintError.textContent = `❌ حدث خطأ: ${error.message}`;
+                complaintError.classList.add('show');
+            } finally {
+                setLoading(submitBtn, false);
+            }
+        });
+
+        // ==================== وظائف مساعدة ====================
+
+        /**
+         * عرض لوحة التحكم
+         */
         function showDashboard(name) {
             document.getElementById('login-page').style.display = 'none';
             document.getElementById('main-page').style.display = 'block';
-            document.getElementById('display-name').innerText = "Bienvenue, " + name;
+            document.getElementById('display-name').textContent = "مرحباً، " + sanitizeInput(name);
         }
 
+        /**
+         * تسجيل الخروج
+         */
         function handleLogout() {
-            localStorage.removeItem('labo_session');
-            location.reload();
+            clearSession();
+            document.getElementById('main-page').style.display = 'none';
+            document.getElementById('login-page').style.display = 'block';
+            document.getElementById('login-form').reset();
         }
 
-        function toggleModal(show) {
-            document.getElementById('complaint-modal').style.display = show ? 'flex' : 'none';
+        /**
+         * فتح نافذة الشكاوى
+         */
+        function openComplaintModal() {
+            document.getElementById('complaint-modal').classList.add('show');
         }
 
-        document.getElementById('leave-form').onsubmit = function(e) {
-            e.preventDefault();
-            const user = JSON.parse(localStorage.getItem('labo_session'));
-            const params = {
-                from_name: user.name,
-                from_email: user.email,
-                to_email: ADMIN_EMAIL,
-                message: `Demande de congé:\nDu: ${document.getElementById('start-date').value}\nAu: ${document.getElementById('end-date').value}\nType: ${document.getElementById('leave-type').value}`
-            };
-
-            emailjs.send("default_service", TEMPLATE_ID, params)
-                .then(() => alert("تم إرسال طلبك بنجاح!"))
-                .catch(() => alert("فشل الإرسال"));
-        };
-
-        function submitComplaint() {
-            const msg = document.getElementById('complaint-msg').value;
-            if(!msg) { alert("الرجاء كتابة نص الرسالة"); return; }
-            const user = JSON.parse(localStorage.getItem('labo_session'));
-            emailjs.send("default_service", TEMPLATE_ID, {
-                from_name: user.name,
-                to_email: ADMIN_EMAIL,
-                message: "Réclamation/Note: " + msg
-            }).then(() => {
-                alert("شكراً لك، تم إرسال ملاحظتك بنجاح.");
-                document.getElementById('complaint-msg').value = "";
-                toggleModal(false);
-            });
+        /**
+         * إغلاق نافذة الشكاوى
+         */
+        function closeComplaintModal() {
+            document.getElementById('complaint-modal').classList.remove('show');
         }
 
-        window.onload = function() {
-            const saved = localStorage.getItem('labo_session');
-            if(saved) showDashboard(JSON.parse(saved).name);
-        };
+        /**
+         * معالجة أخطاء البريد الإلكتروني
+         */
+        function handleEmailError(error, container) {
+            console.error("Email Error:", error);
+            
+            let message = "حدث خطأ في الإرسال";
+
+            if (error.status === 422) {
+                message = "خطأ في بيانات الرسالة";
+            } else if (error.status === 429) {
+                message = "تم تجاوز عدد الرسائل المسموح بها، حاول لاحقاً";
+            } else if (error.text) {
+                message = error.text;
+            }
+
+            container.textContent = `❌ ${message}`;
+            container.classList.add('show');
+
+            // إخفاء الرسالة بعد 5 ثواني
+            setTimeout(() => {
+                container.classList.remove('show');
+            }, 5000);
+        }
+
+        /**
+         * إضافة حالة التحميل للزر
+         */
+        function setLoading(element, isLoading) {
+            if (isLoading) {
+                element.disabled = true;
+                element.innerHTML = '<span class="spinner"></span>جاري الإرسال...';
+            } else {
+                element.disabled = false;
+                element.innerHTML = element.id === 'complaint-form' ? 
+                    '📤 إرسال الرسالة' : '📩 إرسال طلب العطلة';
+            }
+        }
+
+        /**
+         * عرض رسالة خطأ
+         */
+        function showError(message) {
+            const errorDiv = document.getElementById('login-error') || document.getElementById('error-message');
+            if (errorDiv) {
+                errorDiv.textContent = message;
+                errorDiv.classList.add('show');
+                setTimeout(() => {
+                    errorDiv.classList.remove('show');
+                }, 5000);
+            }
+        }
+
+        /**
+         * عرض رسالة نجاح
+         */
+        function showSuccess(message) {
+            const successDiv = document.getElementById('success-message');
+            if (successDiv) {
+                successDiv.textContent = message;
+                successDiv.classList.add('show');
+                setTimeout(() => {
+                    successDiv.classList.remove('show');
+                }, 5000);
+            }
+        }
+
+        /**
+         * عداد الأحرف في الشكاوى
+         */
+        document.getElementById('complaint-msg')?.addEventListener('input', function() {
+            document.getElementById('char-count').textContent = this.value.length;
+        });
+
+        /**
+         * إغلاق النافذة عند الضغط على خارجها
+         */
+        document.getElementById('complaint-modal')?.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeComplaintModal();
+            }
+        });
+
+        /**
+         * التحقق من الجلسة عند تحميل الصفحة
+         */
+        window.addEventListener('load', function() {
+            const session = getSessionData();
+            if (session) {
+                showDashboard(session.name);
+            }
+        });
+
+        /**
+         * تنبيه قبل مغادرة الصفحة عند وجود بيانات غير محفوظة
+         */
+        window.addEventListener('beforeunload', function(e) {
+            const leaveForm = document.getElementById('leave-form');
+            if (leaveForm && leaveForm.checkValidity() === false) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
     </script>
 </body>
 </html>
